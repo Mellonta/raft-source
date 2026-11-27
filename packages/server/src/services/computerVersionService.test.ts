@@ -318,6 +318,24 @@ test("resolveComputerUpgradeAvailable: server asserts available/up-to-date/unkno
   assert.equal(resolveComputerUpgradeAvailable(true, "0.0.62", "latest"), null);
 });
 
+test("private pairing checks the local portal pin without calling Hands", async () => {
+  const request = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("unexpected request"));
+  setPrivacyModeForTest(true);
+  try {
+    vi.stubEnv("MELLONTA_COMPUTER_VERSION", "1.25.9-mellonta.1");
+    assert.equal(await getInstallableComputerVersion("main"), "1.25.9-mellonta.1");
+    assert.equal(await getInstallableComputerVersion("alpha"), null);
+    assert.equal(await getLatestComputerVersion(), null);
+    vi.stubEnv("MELLONTA_COMPUTER_VERSION", "unknown");
+    assert.equal(await getInstallableComputerVersion("main"), null);
+    assert.equal(request.mock.calls.length, 0);
+  } finally {
+    vi.unstubAllEnvs();
+    request.mockRestore();
+    setPrivacyModeForTest(false);
+  }
+});
+
 test("getInstallableComputerVersion: a slow Hands is unknown (null) once the timeout passes, never a guess", async () => {
   __resetLatestComputerVersionForTest();
   const originalFetch = globalThis.fetch;

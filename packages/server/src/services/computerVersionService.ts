@@ -123,6 +123,10 @@ export async function getInstallableComputerVersion(
   channel: ComputerInstallChannel,
   timeoutMs = CHANNEL_VERSION_LOOKUP_TIMEOUT_MS,
 ): Promise<string | null> {
+  // Add Computer installs the portal's exact pin. This is independent of
+  // upstream update checks, which stay disabled in private mode.
+  const pin = process.env.MELLONTA_COMPUTER_VERSION;
+  if (pin !== undefined) return channel === "main" && isComputerSemver(pin) ? pin : null;
   if (isPrivacyModeOn()) return null;
   const cached = channelVersionCache.get(channel);
   if (cached && Date.now() - cached.fetchedAt < REFRESH_INTERVAL_MS) return cached.version;

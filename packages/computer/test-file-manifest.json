@@ -58,6 +58,7 @@
     "src/machineIdBackfill.test.ts",
     "src/machineReadiness.test.ts",
     "src/macosLoginCarrier.test.ts",
+    "src/mellontaInstaller.test.ts",
     "src/migratedFromMarker.test.ts",
     "src/nativePublish.contract.test.ts",
     "src/networkError.test.ts",
@@ -108,7 +109,6 @@
     "src/upgradeDrain.service.test.ts",
     "src/upgradePrefetch.test.ts",
     "src/upgradeScope.test.ts",
-    "src/version.test.ts",
-    "src/windowsHide.sourceContract.test.ts"
+    "src/version.test.ts"
   ]
 }

@@ -449,6 +449,12 @@ export const RISINGWAVE_BOOTSTRAP_ARTIFACTS: readonly RisingWaveBootstrapArtifac
   { file: "infra/risingwave/sql/084-activity-batch-narrow-views/04-idx_rw_activity_thread_parents_v1_receiver.sql", relations: [] },
 ] as const;
 
+// Single-node production needs the serving views, including the heartbeat and
+// activity indexes. The parallel 081 comparison graph exceeds its actor budget.
+export const RISINGWAVE_SERVING_ARTIFACTS = RISINGWAVE_BOOTSTRAP_ARTIFACTS.filter(
+  ({ file }) => !file.includes("/081-computed-joint-members/"),
+);
+
 /** Every table/view/MV the bootstrap creates, in creation order. */
 export const RISINGWAVE_REQUIRED_RELATIONS: readonly string[] = [
   ...RISINGWAVE_CDC_TABLES.map((table) => table.name),
@@ -652,6 +658,7 @@ function isDdlSetting(body: string): boolean {
  */
 export function buildRisingWaveBootstrapStatements(
   artifacts: Readonly<Record<string, string>>,
+  manifest: readonly RisingWaveBootstrapArtifact[] = RISINGWAVE_BOOTSTRAP_ARTIFACTS,
 ): string[] {
   const created = new Set<string>();
   const referenced = new Set<string>();
@@ -679,7 +686,7 @@ export function buildRisingWaveBootstrapStatements(
 
   for (const table of RISINGWAVE_CDC_TABLES) add(createCdcTableStatement(table), "CDC projection");
 
-  for (const artifact of RISINGWAVE_BOOTSTRAP_ARTIFACTS) {
+  for (const artifact of manifest) {
     const raw = artifacts[artifact.file];
     if (raw === undefined) throw new Error(`missing RisingWave artifact ${artifact.file}`);
     const label = artifact.file.split("/").pop() ?? artifact.file;
