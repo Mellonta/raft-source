@@ -93,6 +93,12 @@ If neither fits, run `which pnpm`: the `pnpm` on your `PATH` may be a copy
 managed by another tool rather than Corepack or your own install. A branch that
 predates the pnpm 12 upgrade still declares pnpm 10 and correctly runs it.
 
+## Self-hosted deployment
+
+See [Mellonta deployment](MELLONTA.md) for the production Docker server on
+Linux and macOS and the native Computer client on Linux x86-64, Linux ARM64
+and Apple Silicon.
+
 ## Optional privacy mode
 
 With the server, portal and Computers built from this branch, set

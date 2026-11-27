@@ -49,7 +49,7 @@ const CSP_HOSTS = [
   "public/_worker.js",
   "nginx.conf",
   "vercel.json",
-  "../../scripts/deploy/release-qa-web-adapter.mjs",
+  "../../scripts/mellonta/prod-security-headers.conf",
 ];
 
 test("every Web host's CSP allows the inline boot script by its hash, and only by its hash", async () => {
