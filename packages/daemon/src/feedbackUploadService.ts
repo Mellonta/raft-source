@@ -1,4 +1,5 @@
 import { noopTracer, type Tracer } from "@botiverse/raft-shared";
+import { privacyModeEnabled } from "@botiverse/raft-shared/src/privacyTransport";
 import type { FeedbackUploadTarget } from "./agentTranscriptService";
 import { daemonFetch } from "./daemonFetch";
 import { startFeedbackAgentEventTail, type FeedbackAgentEventTailOutcome } from "./feedbackAgentEventTail";
@@ -36,7 +37,7 @@ export class FeedbackUploadService {
   constructor(opts: { serverUrl: string; daemonApiKey: string; workerUrl?: string | null; fetchImpl?: FetchLike; tracer?: Tracer }) {
     this.serverUrl = opts.serverUrl;
     this.daemonApiKey = opts.daemonApiKey;
-    this.workerUrl = opts.workerUrl?.trim() || null;
+    this.workerUrl = privacyModeEnabled() ? null : opts.workerUrl?.trim() || null;
     this.fetchImpl = opts.fetchImpl ?? (daemonFetch as FetchLike);
     this.tracer = opts.tracer ?? noopTracer;
   }

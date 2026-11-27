@@ -1,3 +1,4 @@
+import { privacyModeEnabled } from "@botiverse/raft-shared/src/privacyTransport";
 import { executeJsonRequest, executeResponseRequest, ChatBridgeToolTimeoutError, DEFAULT_CHAT_BRIDGE_TOOL_TIMEOUT_MS, HttpStatusError } from "./chatBridgeRequest";
 import { currentTimeMs } from "@botiverse/raft-shared";
 import { daemonFetch } from "./daemonFetch";
@@ -180,6 +181,9 @@ export async function requestDaemonScopeAttestation({
   timeoutMs = DEFAULT_CHAT_BRIDGE_TOOL_TIMEOUT_MS,
   signal,
 }: RequestDaemonScopeAttestationOptions): Promise<DaemonScopeAttestation> {
+  if (privacyModeEnabled()) {
+    throw new Error("Diagnostic uploads are disabled in privacy mode");
+  }
   const startedAtMs = currentTimeMs();
   const viaSocket = await scopeAttestationSocket?.request({ serverUrl, apiKey, scope, metadata, signal, timeoutMs });
   if (viaSocket?.outcome === "signed") return viaSocket.grant;

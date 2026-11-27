@@ -405,6 +405,11 @@ export function applyCapturedEnv(
 ): void {
   const protectedValues: Array<[string, string | undefined]> =
     SHELL_ENV_PROTECTED_KEYS.map((key) => [key, target[key]]);
+  // An explicitly configured service setting wins; otherwise import the
+  // login shell's value as usual (including on an OS-supervised startup).
+  for (const key of ["RAFT_PRIVACY_MODE", "RAFT_DISABLE_MANAGED_MCP"]) {
+    if (target[key] !== undefined) protectedValues.push([key, target[key]]);
+  }
   for (const key of Object.keys(target)) {
     if (!(key in captured)) delete target[key];
   }

@@ -9,6 +9,7 @@
 // The server signs authorization metadata only; upload/data bytes must go to the
 // requested third-party worker directly from the daemon.
 import { randomUUID } from "node:crypto";
+import { privacyModeEnabled } from "@botiverse/raft-shared/src/privacyTransport";
 import { and, eq, isNull } from "drizzle-orm";
 import {
   FEEDBACK_AGENT_EVENT_TAIL_MAX_UPLOAD_BYTES,
@@ -66,6 +67,13 @@ export async function signMachineScopeAttestation(input: {
   /** Trace attribute only: `machine` (the HTTP route, as before) or `machine_ws` (the frame). */
   surface?: "machine" | "machine_ws";
 }): Promise<MachineScopeAttestationReply> {
+  if (privacyModeEnabled()) {
+    return {
+      kind: "refused",
+      status: 403,
+      refusal: { code: "privacy_mode", error: "Diagnostic uploads are disabled in privacy mode" },
+    };
+  }
   const { machineId, serverId, body } = input;
   const surface = input.surface ?? "machine";
   try {

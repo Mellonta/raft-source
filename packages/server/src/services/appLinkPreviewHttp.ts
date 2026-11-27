@@ -1,3 +1,4 @@
+import { isRaftVendorUrl, privacyModeEnabled } from "@botiverse/raft-shared/src/privacyTransport";
 import type { LookupAddress } from "node:dns";
 import { lookup } from "node:dns/promises";
 import { request } from "node:https";
@@ -63,6 +64,9 @@ export const previewHttp: PreviewHttp = async (raw, body, assertion, options = {
   if (!url) {
     refused("other");
     throw new PreviewNotSentError("Invalid preview endpoint");
+  }
+  if (privacyModeEnabled() && isRaftVendorUrl(url)) {
+    throw new PreviewNotSentError("Privacy mode disables vendor preview endpoints");
   }
   const budgetMs = options.timeoutMs ?? 3000;
   const deadline = Date.now() + budgetMs;

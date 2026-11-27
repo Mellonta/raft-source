@@ -34,6 +34,10 @@ export async function withProcessEnvPatch<T>(
   opts: { removeFirst?: readonly string[] } = {},
 ): Promise<T> {
   const keys = new Set([...(opts.removeFirst ?? []), ...Object.keys(patch ?? {})]);
+  // A Pi session's temporary environment must not override Computer policy.
+  for (const key of keys) {
+    if (["RAFT_PRIVACY_MODE", "RAFT_DISABLE_MANAGED_MCP"].includes(key.toUpperCase())) keys.delete(key);
+  }
   if (keys.size === 0) return fn();
 
   return runWithProcessEnvPatchLock(async () => {
@@ -43,7 +47,7 @@ export async function withProcessEnvPatch<T>(
       delete process.env[key];
     }
     for (const [key, value] of Object.entries(patch ?? {})) {
-      process.env[key] = value;
+      if (keys.has(key)) process.env[key] = value;
     }
     activePatchPrevious = previous;
     try {

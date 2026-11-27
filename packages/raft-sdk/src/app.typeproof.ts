@@ -19,7 +19,7 @@ type Exactly<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 
 const topLevelKeys: Exactly<keyof RaftAppClient, "userinfo" | "servers" | "forServer"> = true;
 const serverKeys: Exactly<keyof RaftAppServerClient, "serverId" | "serverinfo" | "membership" | "agents"> = true;
-const optionKeys: Exactly<keyof CreateRaftAppClientOptions, "accessToken" | "baseUrl" | "fetch"> = true;
+const optionKeys: Exactly<keyof CreateRaftAppClientOptions, "accessToken" | "baseUrl" | "fetch" | "privacyMode"> = true;
 // Every method takes no argument: there is nowhere to put a Server.
 const noArguments: Exactly<
   Parameters<RaftAppClient["userinfo"]> | Parameters<RaftAppClient["servers"]>

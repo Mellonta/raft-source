@@ -1,3 +1,4 @@
+import { assertPrivacyServiceUrl, privacyModeEnabled } from "@botiverse/raft-shared/src/privacyTransport";
 import { createHash, randomBytes } from "node:crypto";
 import {
   chmodSync,
@@ -360,7 +361,10 @@ async function requestAgentApi<T>(input: {
 }): Promise<T> {
   // #wg-rbac:#27: the launch's runner key as renewed; a 401
   // agent_credential_expired renews it and sends once more.
-  const response = await fetchWithRunnerCredential(input.token, (token) => fetch(new URL(input.path, input.serverUrl), {
+  const url = new URL(input.path, input.serverUrl);
+  assertPrivacyServiceUrl(url);
+  const response = await fetchWithRunnerCredential(input.token, (token) => fetch(url, {
+    ...(privacyModeEnabled() ? { redirect: "error" as const } : {}),
     method: input.body === undefined ? "GET" : "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -756,6 +760,9 @@ export async function prepareManagedMcpRuntimeProxy(input: {
    */
   admit?: (snapshot: ManagedMcpRuntimeSnapshot) => boolean | Promise<boolean>;
 }): Promise<ManagedMcpRuntimeEndpoint | null> {
+  // Preserve the previous default for Computers with enterprise-managed CLI configs.
+  const disabled = process.env.RAFT_DISABLE_MANAGED_MCP;
+  if (disabled === undefined ? privacyModeEnabled() : disabled !== "0") return null;
   if (!input.serverUrl) {
     emitManagedMcpDiscoveryWarning(input, "missing_server_url");
     return null;

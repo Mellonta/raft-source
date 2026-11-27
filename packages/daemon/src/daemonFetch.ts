@@ -1,4 +1,5 @@
 import { fetch as undiciFetch, Headers as UndiciHeaders, type Dispatcher } from "undici";
+import { assertPrivacyServiceUrl, privacyModeEnabled, rejectVendorDispatch } from "@botiverse/raft-shared/src/privacyTransport";
 import { providerRequestFetch, type ProviderRequestObserver } from "./providerRequestFetch";
 import {
   buildDirectFetchDispatcher,
@@ -222,6 +223,7 @@ export async function daemonFetch(
   options: DaemonFetchOptions = {},
 ): Promise<Response> {
   const targetUrl = daemonFetchTargetUrl(input);
+  assertPrivacyServiceUrl(targetUrl);
   const fetchInit = options.isolationKey
     ? {
         ...init,
@@ -235,6 +237,7 @@ export async function daemonFetch(
       }
     : withDaemonFetchProxy(input, init, env);
   let rawResponse: Awaited<ReturnType<DaemonFetchFn>>;
+  if (privacyModeEnabled()) fetchInit.dispatcher = fetchInit.dispatcher!.compose(rejectVendorDispatch);
   try {
     // A resolved Response (ANY status, including 4xx/5xx) means the dispatcher
     // worked at the transport layer — keep it cached.

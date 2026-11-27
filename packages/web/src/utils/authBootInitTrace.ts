@@ -3,6 +3,8 @@
 // reads of localStorage/navigator; never throws. Split out of webAuthTrace.ts,
 // which re-exports these functions.
 //
+import { browserPrivacyMode } from "@botiverse/raft-shared/src/browserPrivacy";
+
 // Type-only import: no runtime cycle with webAuthTrace.ts.
 import type {
   AuthBootBrowserBucket,
@@ -93,6 +95,7 @@ export function readAuthBootInitTraceAttrs(opts: { nowMs?: number } = {}): Pick<
   | "bootStorageErrorMessage"
   | "routeFamily"
 > {
+  if (browserPrivacyMode()) return {};
   const nowMs = opts.nowMs ?? Date.now();
   const bootUserAgentRaw = globalThis.navigator?.userAgent || undefined;
   const bootBrowser = authBootBrowserBucketFromUserAgent(bootUserAgentRaw);

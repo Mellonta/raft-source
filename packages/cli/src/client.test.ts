@@ -18,7 +18,7 @@ import {
 } from "./transportTrace";
 import { globalFetchJsonTransport, setJsonTransportForTests } from "./client";
 import { setCanonicalFetchImplForTests } from "./proxy";
-import { afterEach, beforeEach } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 // These tests stub globalThis.fetch; route the client's JSON transport (node:http
 // in production) through it.
 let previousJsonTransport: ReturnType<typeof setJsonTransportForTests>;
@@ -1097,4 +1097,12 @@ test("an expired key and a plain 401 are not this refusal (the daemon renews the
   assert.equal(expired, null);
   const plain = await refusedCredentialError(ctx, 401, { error: "Agent no longer exists" });
   assert.equal(plain, null);
+});
+
+test("privacy mode refuses a hosted profile before it can send a credential", () => {
+  vi.stubEnv("RAFT_PRIVACY_MODE", "1");
+  try {
+    assert.throws(() => new ApiClient({ ...ctx, serverUrl: "https://api.raft.build" }), /RAFT_PRIVACY_MODE/);
+    assert.doesNotThrow(() => new ApiClient({ ...ctx, serverUrl: "https://raft.company.example" }));
+  } finally { vi.unstubAllEnvs(); }
 });

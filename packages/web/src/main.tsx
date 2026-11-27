@@ -1,4 +1,7 @@
 import "./index.css";
+import { browserPrivacyMode, initializeBrowserPrivacy } from "@botiverse/raft-shared/src/browserPrivacy";
+import { setPrivacyMode } from "./store/privacyMode";
+import { RUNTIME_API_BASE, RUNTIME_SOCKET_ORIGIN } from "./runtimeEndpoints";
 import {
   isAnonymousCanonicalArtifactBoot,
   safeLocalStorage,
@@ -18,8 +21,14 @@ const useLightweightPublicArtifact = isAnonymousCanonicalArtifactBoot(
   },
 );
 
-if (useLightweightPublicArtifact) {
-  void import("./boot/publicArtifactEntry").then(({ startPublicArtifactBoot }) => startPublicArtifactBoot());
-} else {
-  void import("./boot/fullAppEntry").then(({ startFullAppBoot }) => startFullAppBoot());
-}
+// Resolve the deployment policy before either entry can start collecting data.
+void initializeBrowserPrivacy(RUNTIME_API_BASE, RUNTIME_SOCKET_ORIGIN).then(() => {
+  if (browserPrivacyMode()) setPrivacyMode(true);
+  if (useLightweightPublicArtifact) {
+    void import("./boot/publicArtifactEntry").then(({ startPublicArtifactBoot }) => startPublicArtifactBoot());
+  } else {
+    void import("./boot/fullAppEntry").then(({ startFullAppBoot }) => startFullAppBoot());
+  }
+}, (error: Error) => {
+  document.getElementById("root")!.textContent = error.message;
+});

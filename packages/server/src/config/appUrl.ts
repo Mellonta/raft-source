@@ -1,3 +1,5 @@
+import { assertPrivacyServiceUrl, privacyModeEnabled } from "@botiverse/raft-shared/src/privacyTransport";
+
 export const DEFAULT_APP_URL = "http://localhost:5173";
 
 export const LEGACY_SLOCK_APP_HOSTNAMES = [
@@ -22,11 +24,21 @@ export function normalizeAppUrl(raw: string | undefined | null): string | null {
 }
 
 export function getConfiguredAppUrl(): string | null {
-  return normalizeAppUrl(process.env.APP_URL);
+  const url = normalizeAppUrl(process.env.APP_URL);
+  if (url) assertPrivacyServiceUrl(url);
+  return url;
 }
 
 export function getAppUrl(): string {
   return getConfiguredAppUrl() ?? DEFAULT_APP_URL;
+}
+
+// Queued bridge snapshots retain their original permalink for validation.
+// Rewrite only at delivery, including messages queued before an upgrade.
+export function bridgePermalink(permalink: string): string {
+  return privacyModeEnabled()
+    ? permalink.replace(/^https:\/\/app\.(?:slock\.ai|raft\.build)\//i, () => getAppUrl() + "/")
+    : permalink;
 }
 
 function parseOriginList(raw: string | undefined): string[] {

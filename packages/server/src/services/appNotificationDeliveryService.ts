@@ -1,4 +1,5 @@
 import { primaryJobReady } from "../db/primaryAvailability";
+import { assertPrivacyServiceUrl } from "@botiverse/raft-shared/src/privacyTransport";
 import { createHmac, randomUUID } from "node:crypto";
 import type { LookupAddress } from "node:dns";
 import { lookup } from "node:dns/promises";
@@ -938,6 +939,7 @@ export async function postPublicHttps(input: Parameters<WebhookPost>[0]): Promis
     refused("other");
     throw error;
   }
+  assertPrivacyServiceUrl(url);
   const hostname = url.hostname.replace(/^\[|\]$/g, "");
   const startedAt = performance.now();
   const sinceStart = () => Math.round(performance.now() - startedAt);

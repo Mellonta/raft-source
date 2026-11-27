@@ -4,7 +4,7 @@
 // exactly that shape does not read back (a resend then refuses).
 import assert from "node:assert/strict";
 
-import { test } from "vitest";
+import { test, vi } from "vitest";
 
 import {
   feishuContentSha256,
@@ -21,6 +21,25 @@ import {
 import type { FeishuBridgeRenderSnapshot } from "./feishuBridgeFrozenSnapshot";
 
 const DELIVERY = "0f8fad5b-d9cb-469f-a165-70867728950e";
+
+test("private Feishu notices use the local portal for queued and truncated messages", () => {
+  vi.stubEnv("RAFT_PRIVACY_MODE", "1");
+  vi.stubEnv("APP_URL", "http://portal.example:8001");
+  try {
+    for (const unsyncedAttachmentCount of [0, 1]) {
+      const snapshot = {
+        authorName: "Ann", senderType: "user", feishuMentions: [], unsyncedAttachmentCount,
+        sanitizedText: unsyncedAttachmentCount ? "file" : "a".repeat(160_000),
+        sourcePermalink: "https://app.slock.ai/s/test/c/channel?msg=message",
+      } as Partial<FeishuBridgeRenderSnapshot> as FeishuBridgeRenderSnapshot;
+      const result = renderFeishuSendRequest({
+        snapshot, deliveryId: DELIVERY, mentionableOpenIds: new Set(), shape: "create", target: "oc_x", fallback: null,
+      });
+      assert.ok(result.content.includes("http://portal.example:8001/s/test/c/channel?msg=message"));
+      assert.ok(!result.content.includes("app.slock.ai"));
+    }
+  } finally { vi.unstubAllEnvs(); }
+});
 
 const request: FeishuSendRequest = {
   shape: "reply_in_thread",

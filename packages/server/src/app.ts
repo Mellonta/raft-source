@@ -2137,6 +2137,12 @@ export function createApp(options: CreateAppOptions = {}): Express {
     res.status(status).json({ status: status === 200 ? "ok" : "error", ...verdict });
   });
 
+  // Public bootstrap setting; contains no account or installation information.
+  app.get("/api/privacy-mode", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ enabled: isPrivacyModeOn() });
+  });
+
   // Health check (readiness) — verifies DB connectivity right now. Deploy
   // smoke checks, the Web deploy gate and canary smoke depend on this meaning.
   app.get("/health", async (_req, res) => {

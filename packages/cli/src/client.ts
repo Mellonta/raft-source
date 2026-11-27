@@ -27,6 +27,7 @@ import {
   RESOLVE_BODY_PAGES_CAPABILITY,
   guideAppCapabilities,
   hasMessageFramesCapability,
+  assertPrivacyServiceUrl,
   MANUAL_CONTEXT_CAPABILITY,
   PLAN_UPGRADE_CARD_CAPABILITY,
   INBOX_ITEMS_CAPABILITY,
@@ -47,7 +48,7 @@ import type { AgentContext } from "./auth/env";
 import { agentCredentialRefusedError, apiFailureError, localProxyLifecycleError, readRateLimitedResponseError } from "./core/apiFailure";
 import { forgetCredentialRefusal, rememberCredentialRefusal, rememberedCredentialRefusal } from "./state/credentialRefusalMemory";
 import { isHttpRedirect, requestJsonOverHttp, type JsonTransportInit, type TransportResponse } from "./httpTransport";
-import { AttachmentObjectDownloadError, buildFetchDispatcher, describeFetchFailure, fetchWithDispatcher, networkFailureOf } from "./proxy";
+import { AttachmentObjectDownloadError, buildFetchDispatcher, describeFetchFailure, fetchWithDispatcher, fetchWithVendorPolicy, networkFailureOf } from "./proxy";
 import { isAgentApiRequestSafeToRepeat, isPrimaryUnavailableAnswer } from "@botiverse/raft-shared/src/primaryUnavailable";
 import {
   PRIMARY_UNAVAILABLE_CONSUMING_READ_NEXT,
@@ -225,7 +226,9 @@ export interface BinaryResponse {
 }
 
 export class ApiClient {
-  constructor(private readonly ctx: AgentContext) {}
+  constructor(private readonly ctx: AgentContext) {
+    assertPrivacyServiceUrl(ctx.serverUrl);
+  }
 
   private usesAgentApiSurface(): boolean {
     return this.ctx.clientMode === "managed-runner" || this.ctx.clientMode === "self-hosted-runner";
@@ -512,7 +515,7 @@ export class ApiClient {
   private fetchWithTransportTrace(url: URL, pathname: string, init: ProxyAwareRequestInit): Promise<Response> {
     const { dispatcher } = init;
     return this.sendWithTransportTrace(url, pathname, () => (
-      dispatcher ? fetchWithDispatcher(url, { ...init, dispatcher }) : fetch(url, init)
+      dispatcher ? fetchWithDispatcher(url, { ...init, dispatcher }) : fetchWithVendorPolicy(url, init)
     ));
   }
 
@@ -529,6 +532,7 @@ export class ApiClient {
     pathname: string,
     send: () => Promise<R>,
   ): Promise<R> {
+    assertPrivacyServiceUrl(url);
     try {
       const res = await send();
       if (res.status >= 500) {

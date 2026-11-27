@@ -1,7 +1,6 @@
 /**
  * One Feishu send request and the record of it kept on the attempt row
  * (design "飞书 bridge MVP" 5.3-5.4; F5a, #botiverse-raft-IM-bridge:#73).
- * Pure.
  *
  * A request is rendered from the frozen snapshot (5.2) with the members that
  * may be real mentions now, in one of three shapes:
@@ -27,6 +26,7 @@
  * notice line counts the files not sent, so a resend rebuilds the same body
  * from the same entries.
  */
+import { bridgePermalink } from "../config/appUrl";
 import { createHash } from "node:crypto";
 
 import { validFeishuOpaqueId } from "./feishuBridgeOpenApi";
@@ -173,7 +173,7 @@ export function renderFeishuSendRequest(input: {
     })),
     addressableOpenIds: input.mentionableOpenIds,
     unsyncedAttachmentCount: unsynced,
-    sourcePermalink: snapshot.sourcePermalink,
+    sourcePermalink: bridgePermalink(snapshot.sourcePermalink),
     postAuthor: renderer === "feishu-outbound-render.v1" ? "prefix" : "title",
   });
   return {
